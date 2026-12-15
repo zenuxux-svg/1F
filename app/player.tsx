@@ -1,0 +1,21 @@
+import React from 'react';
+import { View, Text, Image, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import { useMusicStore } from '../src/store/useMusicStore';
+import { useColors } from '../src/components/useColors';
+export default function Player(){
+ const router=useRouter();const c=useColors();const {width}=useWindowDimensions();
+ const id=useMusicStore(s=>s.currentId);const track=useMusicStore(s=>s.tracks.find(t=>t.id===id));const playing=useMusicStore(s=>s.isPlaying);const toggle=useMusicStore(s=>s.togglePlay);const next=useMusicStore(s=>s.next);const prev=useMusicStore(s=>s.previous);const pos=useMusicStore(s=>s.position);const dur=useMusicStore(s=>s.duration);const setPos=useMusicStore(s=>s.setPosition);const fav=useMusicStore(s=>s.favorites);const toggleFav=useMusicStore(s=>s.toggleFavorite);const shuffle=useMusicStore(s=>s.shuffle);const repeat=useMusicStore(s=>s.repeat);const toggleShuffle=useMusicStore(s=>s.toggleShuffle);const toggleRepeat=useMusicStore(s=>s.toggleRepeat);
+ if(!track)return <View style={[s.center,{backgroundColor:c.bg}]}><Text style={{color:c.text}}>Choose a track to start listening.</Text><Pressable onPress={()=>router.back()}><Text style={{color:c.accent,marginTop:15}}>Go back</Text></Pressable></View>;
+ const time=(n:number)=>`${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`;
+ return <LinearGradient colors={['#202B48',c.bg,c.bg]} style={s.screen}>
+  <View style={s.header}><Pressable onPress={()=>router.back()}><Text style={{color:c.text,fontSize:26}}>⌄</Text></Pressable><Text style={{color:c.text,fontWeight:'800',letterSpacing:2}}>NOW PLAYING</Text><Text style={{color:c.text}}>•••</Text></View>
+  <Image source={{uri:track.artwork}} style={[s.cover,{width:Math.min(width-64,390),height:Math.min(width-64,390)}]}/>
+  <View style={s.info}><View style={{flex:1}}><Text style={[s.name,{color:c.text}]}>{track.title}</Text><Text style={{color:c.muted,fontSize:16,marginTop:7}}>{track.artist}</Text></View><Pressable onPress={()=>toggleFav(track.id)}><Text style={{color: fav.includes(track.id)?'#FF6B91':c.text,fontSize:27}}>{fav.includes(track.id)?'♥':'♡'}</Text></Pressable></View>
+  <View style={{width:'100%'}}><View style={s.fakeLine}><View style={[s.progress,{width:`${dur?Math.min(100,pos/dur*100):0}%`,backgroundColor:c.accent}]}/></View><View style={s.times}><Text style={{color:c.muted}}>{time(pos)}</Text><Text style={{color:c.muted}}>{time(dur||track.duration)}</Text></View></View>
+  <View style={s.controls}><Pressable onPress={toggleShuffle}><Text style={{color:shuffle?c.accent:c.muted,fontSize:20}}>⤨</Text></Pressable><Pressable onPress={prev}><Text style={{color:c.text,fontSize:30}}>◀|</Text></Pressable><Pressable onPress={toggle}><View style={s.play}><Text style={{color:'#101522',fontSize:24,fontWeight:'900'}}>{playing?'Ⅱ':'▶'}</Text></View></Pressable><Pressable onPress={next}><Text style={{color:c.text,fontSize:30}}>|▶</Text></Pressable><Pressable onPress={toggleRepeat}><Text style={{color:repeat?c.accent:c.muted,fontSize:20}}>↻</Text></Pressable></View>
+  <Text style={{color:c.muted,textAlign:'center',fontSize:12,marginTop:28}}>Lyrics and queue integrations can be connected with licensed providers.</Text>
+ </LinearGradient>
+}
+const s=StyleSheet.create({screen:{flex:1,alignItems:'center',paddingHorizontal:26,paddingTop:54,paddingBottom:35,justifyContent:'space-between'},center:{flex:1,alignItems:'center',justifyContent:'center'},header:{width:'100%',flexDirection:'row',justifyContent:'space-between',alignItems:'center'},cover:{borderRadius:28,backgroundColor:'#242938',marginVertical:20},info:{width:'100%',flexDirection:'row',alignItems:'center',marginTop:6,marginBottom:18},name:{fontSize:24,fontWeight:'900'},fakeLine:{height:4,backgroundColor:'rgba(255,255,255,.18)',borderRadius:5,overflow:'hidden'},progress:{height:4,borderRadius:5},times:{flexDirection:'row',justifyContent:'space-between',marginTop:8},controls:{width:'100%',flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginTop:16},play:{width:68,height:68,borderRadius:40,backgroundColor:'#E5EDFF',alignItems:'center',justifyContent:'center'}});
